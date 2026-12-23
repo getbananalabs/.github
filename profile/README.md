@@ -1,6 +1,6 @@
 ### Banana Labs
 
-Banana Labs is a [Twogether.One](https://www.twogether.one) company. We design and build software that people rely on every day, and we publish the parts that can help others too.
+At Banana Labs we design and build software that people rely on every day, and we publish the parts that can help others too.
 
 #### Open source
 
@@ -18,4 +18,4 @@ Found a bug or have an idea? Open an issue in the project. We're happy to help.
 
 ---
 
-© 2026 🍌 [Banana Labs](https://bananalabs.twogether.one), a [Twogether.One](https://www.twogether.one) company.
+© 2026 🍌 [Banana Labs](https://bananalabs.twogether.one).
