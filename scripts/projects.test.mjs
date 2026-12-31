@@ -74,7 +74,7 @@ test("a bad description stops the run instead of writing", () => {
 test("a project with images is a linked card, a project without them is text", () => {
   const projects = buildProjects([repo("drawn"), repo("new", { created_at: "2026-01-01T00:00:00Z" })], {}, new Set(["drawn"]));
   const [card, text] = renderProjects(projects).split("\n\n### ");
-  assert.match(card, /^<a href="https:\/\/github\.com\/getbananalabs\/drawn">/);
+  assert.match(card, /^<p>\n<a href="https:\/\/github\.com\/getbananalabs\/drawn">/);
   assert.match(card, /<source media="\(max-width: 600px\)" srcset="[^"]+\/images\/drawn-mobile\.png">/);
   assert.match(card, /<img src="[^"]+\/images\/drawn\.png" alt="drawn: About drawn\." width="100%">/);
   assert.equal(text, "[new](https://github.com/getbananalabs/new)\n\nAbout new.");

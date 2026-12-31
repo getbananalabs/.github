@@ -115,12 +115,14 @@ const escapeHtml = (text) =>
 
 export function renderCard({ name, description, url, image }) {
   return [
+    "<p>",
     `<a href="${escapeHtml(url)}">`,
     "  <picture>",
     `    <source media="(max-width: 600px)" srcset="${IMAGES}/${image}-mobile.png">`,
     `    <img src="${IMAGES}/${image}.png" alt="${escapeHtml(`${name}: ${description}`)}" width="100%">`,
     "  </picture>",
     "</a>",
+    "</p>",
   ].join("\n");
 }
 
