@@ -29,7 +29,7 @@
 <a href="https://github.com/getbananalabs/mac-chip-meter">
   <picture>
     <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/getbananalabs/.github/HEAD/profile/images/mac-chip-meter-mobile.png">
-    <img src="https://raw.githubusercontent.com/getbananalabs/.github/HEAD/profile/images/mac-chip-meter.png" alt="Mac Chip Meter: Turn an old Android phone into a live CPU, GPU and memory monitor for your Mac, over USB." width="100%">
+    <img src="https://raw.githubusercontent.com/getbananalabs/.github/HEAD/profile/images/mac-chip-meter.png" alt="Mac Chip Meter: Turn an old Android phone into a live CPU, GPU, memory and disk monitor for your Mac, over USB." width="100%">
   </picture>
 </a>
 </p>
