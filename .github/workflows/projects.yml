@@ -1,4 +1,4 @@
-# Keeps the "Open source" table in profile/README.md in step with the public,
+# Keeps the project list in profile/README.md in step with the public,
 # non-archived repositories of getbananalabs. See scripts/projects.mjs.
 name: Project list
 
@@ -24,7 +24,7 @@ jobs:
       - name: Test
         run: node --test scripts/projects.test.mjs
 
-      - name: Update the table
+      - name: Update the list
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/projects.mjs --readme profile/README.md

@@ -1,19 +1,25 @@
 #!/usr/bin/env node
-// Keeps the "Open source" table of a profile README in step with the public
+// Keeps the project list of the profile README in step with the public
 // repositories of the getbananalabs organization.
 //
-//   node scripts/projects.mjs --readme <file>            rewrite the table
+//   node scripts/projects.mjs --readme <file>            rewrite the list
 //   node scripts/projects.mjs --readme <file> --dry-run  print it, write nothing
+//
+// A project is shown as a card when images/<repository>.png and
+// images/<repository>-mobile.png exist next to the README. Until then it is
+// listed as a heading with its GitHub description, so nothing has to be drawn
+// before a new project appears.
 //
 // Only the lines between <!-- projects:start --> and <!-- projects:end -->
 // are replaced. No dependencies: Node 20 or newer (global fetch). GITHUB_TOKEN
 // is sent when set, only to raise the API rate limit; everything read here is
 // public.
 //
-// The same file lives in getbananalabs/.github and sidneyhornych/sidneyhornych.
-// Change both copies together.
+// An earlier version, which renders a table, lives in
+// sidneyhornych/sidneyhornych.
 
-import { readFile, writeFile } from "node:fs/promises";
+import { access, readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const ORG = "getbananalabs";
@@ -40,11 +46,14 @@ export const DOTTED_PRODUCTS = [
   "BananaHelpdesk", "BananaOffice", "BananaMigrator", "BoardHerald",
 ];
 
+// Absolute, because the organization page is not served from this repository.
+export const IMAGES = `https://raw.githubusercontent.com/${ORG}/.github/HEAD/profile/images`;
+
 const START = "<!-- projects:start -->";
 const END = "<!-- projects:end -->";
 
 // Order: most stars first, then the newest project, then by name. Pushes do
-// not reorder the table, so it only changes when the projects do.
+// not reorder the list, so it only changes when the projects do.
 export function selectRepos(repos) {
   return repos
     .filter((r) => r.visibility === "public" && !r.private && !r.archived && !r.fork && !r.disabled)
@@ -101,41 +110,52 @@ export function textProblems(text) {
   return problems;
 }
 
-const cell = (text) => text.replace(/\|/g, "\\|");
+const escapeHtml = (text) =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-export function renderTable(projects) {
+export function renderCard({ name, description, url, image }) {
   return [
-    "| Project | What it does |",
-    "|---|---|",
-    ...projects.map((p) => `| [**${cell(p.name)}**](${p.url}) | ${cell(p.description)} |`),
+    `<a href="${escapeHtml(url)}">`,
+    "  <picture>",
+    `    <source media="(max-width: 600px)" srcset="${IMAGES}/${image}-mobile.png">`,
+    `    <img src="${IMAGES}/${image}.png" alt="${escapeHtml(`${name}: ${description}`)}" width="100%">`,
+    "  </picture>",
+    "</a>",
   ].join("\n");
 }
 
-export function replaceBlock(readme, table) {
+export function renderProjects(projects) {
+  return projects
+    .map((p) => (p.image ? renderCard(p) : `### [${p.name}](${p.url})\n\n${p.description}`))
+    .join("\n\n");
+}
+
+export function replaceBlock(readme, list) {
   const start = readme.indexOf(START);
   const end = readme.indexOf(END);
   if (start < 0 || end < 0 || end < start || readme.indexOf(START, start + 1) >= 0 || readme.indexOf(END, end + 1) >= 0) {
     throw new Error(`The README needs exactly one ${START} followed by one ${END}.`);
   }
-  return `${readme.slice(0, start)}${START}\n\n${table}\n\n${readme.slice(end)}`;
+  return `${readme.slice(0, start)}${START}\n\n${list}\n\n${readme.slice(end)}`;
 }
 
-// Fails instead of writing a partial table: a project without a description
+// Fails instead of writing a partial list: a project without a description
 // or with text that breaks the rules stops the run, and the README stays as it is.
-export function buildProjects(repos, readmes) {
+export function buildProjects(repos, readmes, images = new Set()) {
   const problems = [];
   const projects = selectRepos(repos).map((repo) => {
     const project = {
       name: displayName(repo, readmes[repo.name]),
       description: description(repo),
       url: repo.html_url,
+      image: images.has(repo.name) ? repo.name : null,
     };
     if (!project.description) problems.push(`${repo.name}: no description on GitHub`);
     for (const p of textProblems(`${project.name} ${project.description}`)) problems.push(`${repo.name}: ${p}`);
     return project;
   });
   if (!projects.length) problems.push(`no public projects found in ${ORG}`);
-  if (problems.length) throw new Error(`Table not updated:\n  ${problems.join("\n  ")}`);
+  if (problems.length) throw new Error(`List not updated:\n  ${problems.join("\n  ")}`);
   return projects;
 }
 
@@ -157,6 +177,15 @@ async function fetchRepos() {
   }
 }
 
+async function findImages(names, directory) {
+  const exists = (file) => access(join(directory, file)).then(() => true, () => false);
+  const found = new Set();
+  for (const name of names) {
+    if ((await exists(`${name}.png`)) && (await exists(`${name}-mobile.png`))) found.add(name);
+  }
+  return found;
+}
+
 async function main(args) {
   const at = args.indexOf("--readme");
   const file = at >= 0 ? args[at + 1] : null;
@@ -168,12 +197,13 @@ async function main(args) {
   for (const repo of selectRepos(repos)) {
     readmes[repo.name] = await api(`/repos/${ORG}/${repo.name}/readme`, "application/vnd.github.raw");
   }
-  const table = renderTable(buildProjects(repos, readmes));
+  const images = await findImages(Object.keys(readmes), join(dirname(file), "images"));
+  const list = renderProjects(buildProjects(repos, readmes, images));
   const before = await readFile(file, "utf8");
-  const after = replaceBlock(before, table);
+  const after = replaceBlock(before, list);
 
   if (dryRun) {
-    console.log(table);
+    console.log(list);
     console.log(after === before ? "\nNo change." : `\n${file} would change.`);
   } else if (after !== before) {
     await writeFile(file, after);

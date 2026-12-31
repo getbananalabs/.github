@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  buildProjects, description, displayName, firstH1, renderTable, replaceBlock, selectRepos, textProblems,
+  buildProjects, description, displayName, firstH1, renderProjects, replaceBlock, selectRepos, textProblems,
 } from "./projects.mjs";
 
 const repo = (name, extra = {}) => ({
@@ -71,9 +71,21 @@ test("a bad description stops the run instead of writing", () => {
   assert.throws(() => buildProjects([], {}), /no public projects/);
 });
 
+test("a project with images is a linked card, a project without them is text", () => {
+  const projects = buildProjects([repo("drawn"), repo("new", { created_at: "2026-01-01T00:00:00Z" })], {}, new Set(["drawn"]));
+  const [card, text] = renderProjects(projects).split("\n\n### ");
+  assert.match(card, /^<a href="https:\/\/github\.com\/getbananalabs\/drawn">/);
+  assert.match(card, /<source media="\(max-width: 600px\)" srcset="[^"]+\/images\/drawn-mobile\.png">/);
+  assert.match(card, /<img src="[^"]+\/images\/drawn\.png" alt="drawn: About drawn\." width="100%">/);
+  assert.equal(text, "[new](https://github.com/getbananalabs/new)\n\nAbout new.");
+});
+
+test("card text is escaped", () => {
+  const card = renderProjects([{ name: "A", description: 'Says "hi" & <b>.', url: "https://example.com", image: "a" }]);
+  assert.match(card, /alt="A: Says &quot;hi&quot; &amp; &lt;b&gt;\."/);
+});
+
 test("rewrites only the block between the markers", () => {
-  const table = renderTable([{ name: "A|B", description: "One | two.", url: "https://example.com" }]);
-  assert.equal(table, "| Project | What it does |\n|---|---|\n| [**A\\|B**](https://example.com) | One \\| two. |");
   const readme = "intro\n\n<!-- projects:start -->\nold\n<!-- projects:end -->\n\noutro\n";
   assert.equal(replaceBlock(readme, "T"), "intro\n\n<!-- projects:start -->\n\nT\n\n<!-- projects:end -->\n\noutro\n");
   assert.throws(() => replaceBlock("no markers", "T"), /exactly one/);
