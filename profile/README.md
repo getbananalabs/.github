@@ -26,6 +26,15 @@
 </p>
 
 <p>
+<a href="https://github.com/getbananalabs/kindle-weather-desk-panel">
+  <picture>
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/getbananalabs/.github/HEAD/profile/images/kindle-weather-desk-panel-mobile.png">
+    <img src="https://raw.githubusercontent.com/getbananalabs/.github/HEAD/profile/images/kindle-weather-desk-panel.png" alt="Kindle Weather &amp; Desk Panel: Turn an old Kindle into a calm weather panel for your desk, with air quality, sun and moon." width="100%">
+  </picture>
+</a>
+</p>
+
+<p>
 <a href="https://github.com/getbananalabs/mac-chip-meter">
   <picture>
     <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/getbananalabs/.github/HEAD/profile/images/mac-chip-meter-mobile.png">
