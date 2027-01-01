@@ -67,4 +67,4 @@ Found a bug or have an idea? Open an issue in the project. We're happy to help.
 
 ---
 
-© 2026 🍌 [Banana Labs](https://bananalabs.twogether.one).
+© 2026 🍌 [Banana Labs](https://getbananalabs.com).
